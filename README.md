@@ -1,6 +1,6 @@
 # Harmonia
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -18,7 +18,7 @@ agree is written down, not hidden. Named after the Greek goddess of concord.
 git clone https://github.com/fas0ftware/harmonia && cd harmonia
 python3 -m harmonia demo lists                         # three made-up, untidy lists
 python3 -m harmonia look lists                         # what is in them
-python3 -m harmonia join lists -o all.xlsx --key Phone --same "Phone=Tel"
+python3 -m harmonia join lists -o all.xlsx --key Phone --phones Phone --same "Phone=Tel"
 ```
 
 `lists` can be a folder, or name the files one by one: `.xlsx`, `.csv`, `.tsv`, in any mix.
@@ -29,6 +29,8 @@ python3 -m harmonia join lists -o all.xlsx --key Phone --same "Phone=Tel"
   `--same "Phone=Tel=GSM"`; Harmonia suggests pairs that look alike.
 - **Key:** with `--key Phone` rows with the same phone become one row, and empty cells are filled from the others.
   `+90 555 000 11 01`, `0555-0001101` and `5550001101` (Excel ate the zero) are one Turkish mobile number.
+- **Phones:** `--phones Phone` also writes them in one way, `+90 555 000 11 01`. Numbers from abroad stay as they are, and so does
+  what is not surely a phone number; you are told how many. It knows only Turkish numbers. `compare` has the option too.
 - **Conflicts:** when two files say different things, the earlier file is kept (`--last-wins`: the later one). The other value goes
   to the sheet *Conflicts*, with the file and row of both.
 - **Source:** each row says which file and row it came from (`--no-source` leaves that out).

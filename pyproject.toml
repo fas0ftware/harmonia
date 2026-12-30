@@ -1,6 +1,6 @@
 [project]
 name = "harmonia"
-version = "0.1.0"
+version = "0.2.0"
 description = "Many Excel and CSV files into one clean table, without losing or guessing anything in silence"
 readme = "README.md"
 license = "MIT"
