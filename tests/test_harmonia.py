@@ -4,7 +4,6 @@ import json
 import random
 import zipfile
 from datetime import date, datetime
-from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
