@@ -1,0 +1,21 @@
+[project]
+name = "harmonia"
+version = "0.1.0"
+description = "Many Excel and CSV files into one clean table, without losing or guessing anything in silence"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+harmonia = "harmonia.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["harmonia"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
