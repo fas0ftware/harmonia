@@ -234,3 +234,17 @@ def key_of(v) -> str:
         digits = re.sub(r"\D", "", text)
         return digits[-10:] if re.fullmatch(r"(?:0|90|0090)5\d{9}", digits) else digits
     return text
+
+
+def phone(v) -> str | None:
+    """A Turkish number as +90 555 000 11 22, one from abroad as it is, and None for what cannot be told to be a phone number."""
+    text = str(v).strip() if isinstance(v, (str, int)) else ""
+    if not re.fullmatch(r"\+?[\d ().\-/]{7,}", text) or DATE.fullmatch(text):
+        return None
+    digits = re.sub(r"\D", "", text)
+    if text[0] == "+" and not digits.startswith("90"):
+        return text if len(digits) <= 15 else None
+    # without 0 or 90 only a mobile number is sure: 2120001122 may be a number from anywhere
+    m = re.fullmatch(r"(?:(?:0090|90|0)([2-58]\d{9})|(5\d{9}))", digits)
+    n = (m[1] or m[2]) if m else ""
+    return f"+90 {n[:3]} {n[3:6]} {n[6:8]} {n[8:]}" if n else None

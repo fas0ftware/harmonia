@@ -10,7 +10,7 @@ import pytest
 
 from harmonia import __main__ as cli
 from harmonia import demo, join, out, table, xlsx
-from harmonia.table import Table, TableError, dates, fold, key_of, make, numbers, same
+from harmonia.table import Table, TableError, dates, fold, key_of, make, numbers, phone, same
 
 
 def of(name, headings, *rows):
@@ -235,3 +235,35 @@ def test_result_is_safe():
 def test_demo_lists_are_made_up(tmp_path):
     demo.make(tmp_path / "d")
     assert json.dumps(sorted(p.name for p in (tmp_path / "d").iterdir())) == '["1-shop.xlsx", "2-web.csv", "3-newsletter.csv"]'
+
+
+# ---------- phones ----------
+@pytest.mark.parametrize("v,want", [
+    (5550001101, "+90 555 000 11 01"), ("0555-0001101", "+90 555 000 11 01"), ("(0212) 000 11 22", "+90 212 000 11 22"), ("0090 555 000 1101", "+90 555 000 11 01"),
+    ("+90 555 000 11 01", "+90 555 000 11 01"), ("+49 30 000000", "+49 30 000000"), ("0555.000.11.01", "+90 555 000 11 01"),
+    ("2120001122", None), ("555 000 11", None), ("ask Ada", None), ("03.04.2026", None), (12.5, None), (None, None), ("0555 000 11 01 / 02", None), ("+90 1", None)])
+def test_phone(v, want):
+    assert phone(v) == want
+    if want:
+        assert phone(want) == want
+
+
+def test_phones_in_one_way():
+    a = of("a.csv", ["Name", "Phone"], ["Ada", 5550001101], ["Cem", "ask"], ["Ece", None])
+    b = of("b.csv", ["Tel", "City"], ["0212 000 11 22", "X"], ["+90 555 000 11 01", "Y"])
+    c = of("c.csv", ["Name"], ["Deniz"])
+    assert join.phones([a, b, c], ["tel"], ["Phone=Tel"]) == [("a.csv: Phone", 1, "ask")]
+    j = join.join([a, b, c], "Phone", ["Phone=Tel"])
+    assert [r.get("Phone") for r in j.rows] == ["+90 555 000 11 01", "ask", None, "+90 212 000 11 22", None]
+    with pytest.raises(TableError):
+        join.phones([a], ["Fax"])
+
+
+def test_phones_from_the_command_line(tmp_path, capsys):
+    (tmp_path / "old.csv").write_text("Id,Phone\n1,5550001101\n2,x\n")
+    (tmp_path / "new.csv").write_text("Id,Phone\n1,0555 000 11 01\n2,x\n")
+    args = ["compare", str(tmp_path / "old.csv"), str(tmp_path / "new.csv"), "--key", "Id"]
+    assert cli.main(args) == 0 and "1 changed" in capsys.readouterr().out
+    assert cli.main([*args, "--phones", "Phone"]) == 0
+    said = capsys.readouterr().out
+    assert "0 changed" in said and "1 value kept as typed" in said

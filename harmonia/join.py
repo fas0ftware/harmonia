@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
-from .table import Table, TableError, fold, key_of, same
+from .table import Table, TableError, fold, key_of, phone, same
 
 SOURCE = "Source"
 CONFLICT = ["column", "kept", "from", "not kept", "it was in"]
@@ -80,6 +80,28 @@ def find(cols: list[str], wanted: str, same_as: dict[str, str]) -> str:
         if fold(c) == target:
             return c
     raise TableError(f"there is no column {wanted!r}; there are: " + ", ".join(cols))
+
+
+def phones(tables: list[Table], wanted: list[str], same_as: list[str] | None = None) -> list[tuple[str, int, object]]:
+    """Write the phone numbers of these columns in one way. What is not surely one stays: (table: column, how many, the first)."""
+    called = names(same_as or [])
+    cols, places = columns(tables, called)
+    out = []
+    for name in dict.fromkeys(find(cols, w, called) for w in wanted):
+        for t, place in zip(tables, places):
+            if name not in place:
+                continue
+            i, odd = place.index(name), []
+            for _, cells in t.rows:
+                if cells[i] is not None:
+                    new = phone(cells[i])
+                    if new is None:
+                        odd.append(cells[i])
+                    else:
+                        cells[i] = new
+            if odd:
+                out.append((f"{t.name}: {t.headings[i]}", len(odd), odd[0]))
+    return out
 
 
 def join(tables: list[Table], key: str = "", same_as: list[str] | None = None, last_wins: bool = False, unique: bool = False) -> Joined:

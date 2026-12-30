@@ -24,7 +24,7 @@ jobs:
       - name: Demo smoke test
         run: |
           python -m harmonia demo /tmp/lists
-          python -m harmonia join /tmp/lists -o /tmp/all.xlsx --key Phone --same "Phone=Tel" | grep -q "8 rows -> 5 rows"
+          python -m harmonia join /tmp/lists -o /tmp/all.xlsx --key Phone --phones Phone --same "Phone=Tel" | grep -q "8 rows -> 5 rows"
           python -m harmonia look /tmp/all.xlsx --all-sheets | grep -q "Conflicts: 1 rows"
 
   security:

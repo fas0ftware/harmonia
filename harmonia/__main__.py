@@ -59,10 +59,16 @@ def tell(tables: list[Table]) -> None:
             print(clean(f"  {t.name}: {n}"))
 
 
+def one_way(tables: list[Table], a) -> None:
+    for where, n, first in join.phones(tables, a.phones, a.same):
+        print(clean(f"  {where}: {count(n, 'value')} kept as typed, not surely a phone number, such as {str(first)[:50]}"))
+
+
 def run_join(a) -> int:
     tables, problems = read(gather(a.files, a.output), a)
     if not tables:
         raise TableError("; ".join(problems))
+    one_way(tables, a)
     j = join.join(tables, a.key, a.same, a.last_wins, a.unique)
     cols, rows = list(j.columns), j.rows
     if not a.no_source:
@@ -106,6 +112,7 @@ def run_compare(a) -> int:
     tables, problems = read([a.old, a.new], a)
     if problems or len(tables) != 2:
         raise TableError("; ".join(problems) or "compare takes two tables; without --all-sheets")
+    one_way(tables, a)
     d = join.compare(tables[0], tables[1], a.key, a.same)
     tell(tables)
     for n in d.notes:
@@ -159,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("files", type=Path, nargs="+")
     for x in (j, c):
         x.add_argument("--same", action="append", default=[], metavar="A=B=C", help="headings that mean the same column; may be repeated")
+        x.add_argument("--phones", action="append", default=[], metavar="COLUMN", help="write the Turkish phone numbers in this column in one way, +90 555 000 11 22")
     for x in (j, c, k):
         x.add_argument("--all-sheets", action="store_true", help="every sheet of an Excel file, not only the first")
         x.add_argument("--decimal", choices=[",", "."], help="the decimal sign, when 1.299 can be read in two ways")
@@ -172,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if a.cmd == "demo":
             demo.make(a.folder)
-            print(f'made. Now:\n    python3 -m harmonia join {a.folder} -o all.xlsx --key Phone --same "Phone=Tel"')
+            print(f'made. Now:\n    python3 -m harmonia join {a.folder} -o all.xlsx --key Phone --phones Phone --same "Phone=Tel"')
             return 0
         return {"join": run_join, "compare": run_compare, "look": run_look}[a.cmd](a)
     except (TableError, OSError, ValueError) as exc:
