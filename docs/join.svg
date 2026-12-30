@@ -7,10 +7,10 @@
 <text x="14" y="56" fill="#58a6ff">$ python3 -m harmonia join lists -o all.xlsx --key Phone --same "Phone=Tel"</text>
 <text x="14" y="74" fill="#e6edf3">3 tables, 8 rows -&gt; 5 rows, 6 columns</text>
 <text x="14" y="92" fill="#e6edf3">  3 rows had a key that came before and went into that row</text>
-<text x="14" y="110" fill="#e6edf3">  1 row without a key kept as they are</text>
+<text x="14" y="110" fill="#e6edf3">  1 row without a key kept as is</text>
 <text x="14" y="128" fill="#e6edf3">  1-shop.xlsx: row 5 is a total and was left out (--keep-totals keeps it)</text>
 <text x="14" y="146" fill="#e6edf3">  ! 5550001103, Spent: 88.25 (1-shop.xlsx: 4), but 93.25 (2-web.csv: 4)</text>
-<text x="14" y="164" fill="#e6edf3">  ! 1 value does not agree; all are in the sheet Conflicts</text>
+<text x="14" y="164" fill="#e6edf3">  ! 1 value does not agree; see the sheet Conflicts</text>
 <text x="14" y="182" fill="#e6edf3">-&gt; all.xlsx</text>
 <text x="14" y="200" fill="#58a6ff">$ python3 -m harmonia compare lists/1-shop.xlsx lists/2-web.csv --key Phone --same "Phone=Tel"</text>
 <text x="14" y="218" fill="#e6edf3">  1-shop.xlsx: row 5 is a total and was left out (--keep-totals keeps it)</text>
